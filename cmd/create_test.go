@@ -337,6 +337,32 @@ func TestCreateInteractive(t *testing.T) {
 }
 
 func TestCreateEditorFlag(t *testing.T) {
+	t.Run("blank VISUAL falls back to EDITOR", func(t *testing.T) {
+		parent := makeProjectDir(t, nil)
+		chdirTo(t, parent)
+		t.Setenv("VISUAL", "  \t ")
+		t.Setenv("EDITOR", "true")
+		resetCreateFlag(t)
+		createEditorFlag = true
+
+		if err := createCmd.RunE(createCmd, nil); err != nil {
+			t.Errorf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("whitespace only editors return an error", func(t *testing.T) {
+		parent := makeProjectDir(t, nil)
+		chdirTo(t, parent)
+		t.Setenv("VISUAL", "")
+		t.Setenv("EDITOR", "\t ")
+		resetCreateFlag(t)
+		createEditorFlag = true
+
+		if err := createCmd.RunE(createCmd, nil); err == nil || !strings.Contains(err.Error(), "no editor set") {
+			t.Errorf("expected no editor set error, got %v", err)
+		}
+	})
+
 	t.Run("no editor set returns error", func(t *testing.T) {
 		parent := makeProjectDir(t, nil)
 		chdirTo(t, parent)

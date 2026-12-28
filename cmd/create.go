@@ -50,9 +50,9 @@ var createCmd = &cobra.Command{
 			}
 		}
 
-		editor := os.Getenv("VISUAL")
+		editor := strings.TrimSpace(os.Getenv("VISUAL"))
 		if editor == "" {
-			editor = os.Getenv("EDITOR")
+			editor = strings.TrimSpace(os.Getenv("EDITOR"))
 		}
 
 		interactive := !createEditorFlag && len(args) == 0
